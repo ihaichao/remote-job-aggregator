@@ -3,7 +3,12 @@ import { NAV_LINKS } from '@/lib/site';
 import { JOB_CATEGORY_LABELS } from '@/lib/constants';
 
 export function SiteFooter() {
-  const links = [...NAV_LINKS.slice(1), { href: '/contact', label: '联系我们' }, { href: '/privacy', label: '隐私政策' }];
+  const links = [
+    ...NAV_LINKS.slice(1),
+    { href: '/contact', label: '联系我们' },
+    { href: '/privacy', label: '隐私政策' },
+    { href: '/terms', label: '服务条款' },
+  ];
   return <footer className="mt-10 border-t border-line bg-cream">
     <div className="mx-auto grid max-w-[1160px] gap-5 px-6 py-8 text-sm sm:grid-cols-3">
       <span className="font-medium">© 2025–2026 RemoteCN</span>

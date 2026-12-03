@@ -29,7 +29,7 @@ export function Hero({ query, stats, onSearch, onPick = onSearch }: HeroProps) {
         <div className="pointer-events-auto mx-auto mt-[18px] flex w-fit flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm font-light text-muted-foreground">
           <span className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/75 py-1.5 pl-2 pr-3 text-xs font-medium text-ink">
             <span className="h-2 w-2 rounded-full bg-[#16a34a] shadow-[0_0_0_3px_#16a34a33]" />
-            每小时更新
+            每日更新两次
           </span>
           {stats.total > 0 && (
             <span>

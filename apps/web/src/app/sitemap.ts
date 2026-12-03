@@ -7,7 +7,7 @@ import { BASE_URL } from '@/lib/site';
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const entries: MetadataRoute.Sitemap = ['', '/guides', '/insights', '/about', '/contact', '/privacy',
+  const entries: MetadataRoute.Sitemap = ['', '/guides', '/insights', '/about', '/contact', '/privacy', '/terms',
     ...categorySlugs.map(s => `/category/${s}`), ...getGuides().map(g => `/guides/${g.slug}`),
   ].map(path => ({ url: BASE_URL + path }));
   const seen = new Set<number>();
