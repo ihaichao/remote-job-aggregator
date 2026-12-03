@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import { GoogleAnalytics } from '@/components/GoogleAnalytics'
-import { CloudflareAnalytics } from '@/components/CloudflareAnalytics'
 import { BASE_URL } from '@/lib/site'
 import './noto-sans-sc.css'
 import './globals.css'
@@ -64,7 +63,6 @@ export default function RootLayout({
     <html lang="zh-CN" className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
       <body>
         <GoogleAnalytics />
-        <CloudflareAnalytics />
         {children}
       </body>
     </html>
