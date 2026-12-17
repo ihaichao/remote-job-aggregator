@@ -31,7 +31,7 @@ export default async function Insights() {
   const workOther = Math.max(0, (stats?.total ?? 0) - workFulltime - workParttime);
 
   return (
-    <EditorialPage title={e?.title || '远程招聘数据洞察'} intro={e?.subtitle} ads={!!e || !!stats?.total}>
+    <EditorialPage title={e?.title || '远程招聘数据洞察'} intro={e?.subtitle}>
       {stats ? (
         <>
           <section aria-label="市场概览" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

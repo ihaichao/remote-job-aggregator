@@ -14,7 +14,8 @@
     "prisma:generate": "pnpm --filter @remote/backend prisma:generate",
     "prisma:migrate": "pnpm --filter @remote/backend prisma:migrate",
     "prisma:studio": "pnpm --filter @remote/backend prisma:studio",
-    "test": "pnpm --filter @remote/backend --filter @remote/web test"
+    "test": "pnpm --filter @remote/backend --filter @remote/web test",
+    "test:integration": "bash tests/check.sh"
   },
   "devDependencies": {
     "playwright": "1.56.1",

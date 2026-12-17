@@ -51,9 +51,10 @@ export default function AboutPage() {
         遇到要求预先付费、索要证件照片等情况请提高警惕。如果发现可疑职位，欢迎<Link href="/contact">告诉我们</Link>，我们会尽快核实并下架。
       </p>
 
-      <h2>免费使用</h2>
+      <h2>免费额度与 Pro</h2>
       <p>
-        RemoteCN 对求职者完全免费，不需要注册。网站通过展示广告来支付服务器等运营成本，
+        游客可浏览首页首批职位。登录后可搜索、筛选，每天免费查看 3 个不同职位的详情。
+        <Link href="/pro">Pro 会员</Link>在有效期内不限次数，费用用于支持服务器和职位解读等运营成本。
         具体可以查看我们的<Link href="/privacy">隐私政策</Link>。
       </p>
     </PageShell>

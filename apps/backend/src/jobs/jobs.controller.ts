@@ -1,51 +1,89 @@
-import { Controller, Get, Query, Param, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException, Controller, ForbiddenException, Get, Header, Headers, HttpCode,
+  NotFoundException, Param, Post, Query, UnauthorizedException,
+} from '@nestjs/common';
+import type { IncomingHttpHeaders } from 'node:http';
+import { AuthService } from '../auth/auth.service';
+import { checkoutEnabled } from '../billing/dodo';
 import { JobsService } from './jobs.service';
+
+function positive(value: string, max = 2147483647) {
+  if (typeof value !== 'string' || !/^[1-9]\d*$/.test(value) || Number(value) > max) {
+    throw new BadRequestException();
+  }
+  return Number(value);
+}
+
+@Controller('member')
+export class MemberController {
+  constructor(private auth: AuthService, private jobs: JobsService) {}
+
+  @Get()
+  @Header('Cache-Control', 'private, no-store')
+  async member(@Headers() headers: IncomingHttpHeaders) {
+    const user = await this.auth.current(headers);
+    const pro = !!user?.proUntil && user.proUntil > new Date();
+    return { user, pro, checkoutEnabled: checkoutEnabled(), remaining: user ? await this.jobs.remaining(user.id) : 0 };
+  }
+}
 
 @Controller('jobs')
 export class JobsController {
-  constructor(private readonly jobsService: JobsService) {}
+  constructor(private jobs: JobsService, private auth: AuthService) {}
 
-  @Get()
-  async findAll(
-    @Query('category') category?: string,
-    @Query('regionLimit') regionLimit?: string,
-    @Query('workType') workType?: string,
-    @Query('keyword') keyword?: string,
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
-  ) {
-    return this.jobsService.findAll({
-      category,
-      regionLimit,
-      workType,
-      keyword,
-      page: page ? parseInt(page, 10) : 1,
-      limit: limit ? parseInt(limit, 10) : 20,
-    });
+  private async requireUser(headers: IncomingHttpHeaders) {
+    const user = await this.auth.current(headers);
+    if (!user) throw new UnauthorizedException();
+    return user;
   }
 
-  // Must stay above ':id' so "stats" is not parsed as a job id
+  @Get()
+  @Header('Cache-Control', 'private, no-store')
+  async findAll(@Headers() headers: IncomingHttpHeaders, @Query() query: Record<string, string>) {
+    const { category, regionLimit, workType, keyword } = query;
+    const page = positive(query.page ?? '1', 100000);
+    const limit = positive(query.limit ?? '20', 100);
+    const filters = [category, regionLimit, workType, keyword];
+    if (filters.some(v => v != null && (typeof v !== 'string' || v.length > 255))) throw new BadRequestException();
+    if (page > 1 || limit > 20 || filters.some(Boolean)) await this.requireUser(headers);
+    return this.jobs.findAll({ category, regionLimit, workType, keyword, page, limit });
+  }
+
   @Get('stats')
-  async stats() {
-    return this.jobsService.getStats();
+  stats() {
+    return this.jobs.getStats();
   }
 
   @Get('insights')
   insights() {
-    return this.jobsService.getInsights();
+    return this.jobs.getInsights();
   }
 
   @Get(':id/related')
-  async related(@Param('id') id: string) {
-    const jobs = Number.isInteger(+id) ? await this.jobsService.findRelated(+id) : null;
-    if (!jobs) throw new NotFoundException('Job not found');
+  @Header('Cache-Control', 'private, no-store')
+  async related(@Headers() headers: IncomingHttpHeaders, @Param('id') id: string) {
+    await this.requireUser(headers);
+    const jobs = await this.jobs.findRelated(positive(id));
+    if (!jobs) throw new NotFoundException();
     return jobs;
   }
 
   @Get(':id')
-  async findOne(@Param('id') id: string) {
-    const job = Number.isInteger(+id) ? await this.jobsService.findOne(+id) : null;
-    if (!job) throw new NotFoundException('Job not found');
+  @Header('Cache-Control', 'private, no-store')
+  async findOne(@Headers() headers: IncomingHttpHeaders, @Param('id') id: string) {
+    await this.requireUser(headers);
+    const job = await this.jobs.findOne(positive(id));
+    if (!job) throw new NotFoundException();
     return job;
+  }
+
+  @Post(':id/unlock')
+  @Header('Cache-Control', 'private, no-store')
+  @HttpCode(200)
+  async unlock(@Headers() headers: IncomingHttpHeaders, @Param('id') id: string) {
+    const user = await this.requireUser(headers);
+    const origin = new URL(process.env.BETTER_AUTH_URL || 'http://localhost:3000').origin;
+    if (headers.origin !== origin) throw new ForbiddenException();
+    return this.jobs.unlock(user.id, positive(id));
   }
 }

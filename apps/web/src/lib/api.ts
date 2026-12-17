@@ -1,9 +1,9 @@
 // Client-side API base (goes through nginx/browser)
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api';
+const API_BASE = '/api';
 
 // Server-side API base (direct internal Docker network call)
-// In Docker, backend is accessible at http://backend:4000/api
-const SERVER_API_BASE = process.env.INTERNAL_API_URL || 'http://backend:4000/api';
+// Docker sets INTERNAL_API_URL to http://backend:4000/api
+const SERVER_API_BASE = process.env.INTERNAL_API_URL || 'http://localhost:4000/api';
 
 export interface JobAiAnalysis {
   summary: string;
@@ -15,9 +15,15 @@ export interface JobAiAnalysis {
   salaryHint?: string;
 }
 
-export interface Job {
+export interface Job extends JobSummary {
   aiAnalysis?: JobAiAnalysis | null;
   aiAnalyzedAt?: string | null;
+  originalUrl: string;
+  applyUrl?: string;
+  description?: string;
+}
+
+export interface JobSummary {
   id: number;
   title: string;
   company?: string;
@@ -26,9 +32,6 @@ export interface Job {
   regionLimit: string;
   workType: string;
   sourceSite: string;
-  originalUrl: string;
-  applyUrl?: string;
-  description?: string;
   datePosted?: string;
   isActive: boolean;
   createdAt: string;
@@ -52,7 +55,7 @@ export interface Pagination {
 }
 
 export interface JobsResponse {
-  data: Job[];
+  data: JobSummary[];
   pagination: Pagination;
 }
 
@@ -82,6 +85,7 @@ export async function getJobs(filters?: JobFilters): Promise<JobsResponse> {
   const res = await fetch(url, { cache: 'no-store' });
 
   if (!res.ok) {
+    if (res.status === 401) window.location.assign('/login?next=' + encodeURIComponent(location.pathname + location.search));
     throw new Error('Failed to fetch jobs');
   }
 
@@ -89,7 +93,7 @@ export async function getJobs(filters?: JobFilters): Promise<JobsResponse> {
 }
 
 // Server-side fetch (used in Server Components for SSR)
-export async function getServerJobs(filters?: JobFilters, revalidate?: number): Promise<JobsResponse> {
+export async function getServerJobs(filters?: JobFilters, cookie = ''): Promise<JobsResponse> {
   const params = new URLSearchParams();
 
   if (filters?.category) params.append('category', filters.category);
@@ -102,7 +106,7 @@ export async function getServerJobs(filters?: JobFilters, revalidate?: number): 
   const url = `${SERVER_API_BASE}/jobs${params.toString() ? `?${params}` : ''}`;
   
   try {
-    const res = await fetch(url, revalidate === undefined ? { cache: 'no-store' } : { next: { revalidate } });
+    const res = await fetch(url, { cache: 'no-store', headers: { cookie } });
 
     if (!res.ok) {
       console.error(`Server fetch failed: ${res.status} ${res.statusText}`);
@@ -117,32 +121,10 @@ export async function getServerJobs(filters?: JobFilters, revalidate?: number): 
   }
 }
 
-// Server-side fetch for a single job; returns null when missing or on error
-export async function getServerJob(id: number): Promise<Job | null> {
-  try {
-    const res = await fetch(`${SERVER_API_BASE}/jobs/${id}`, { cache: 'no-store' });
-    if (!res.ok) return null;
-    return await res.json();
-  } catch (error) {
-    console.error('SSR fetch job error:', error);
-    return null;
-  }
-}
-
 // Whether a job has a real description, not just an echo of its title.
 export function hasSubstantiveDescription(job: Job): boolean {
   const desc = job.description?.trim() ?? '';
   return desc.length >= 80 && desc !== job.title.trim();
-}
-
-export async function getJob(id: number): Promise<Job> {
-  const res = await fetch(`${API_BASE}/jobs/${id}`, { cache: 'no-store' });
-
-  if (!res.ok) {
-    throw new Error('Failed to fetch job');
-  }
-
-  return res.json();
 }
 
 // Server-side stats fetch; returns EMPTY_STATS on any failure so the page still renders
@@ -177,9 +159,9 @@ export function displayCompany(company?: string | null) {
   return company?.trim().toLowerCase() === 'unknown' ? '' : company?.trim() || '';
 }
 
-export async function getServerRelatedJobs(id: number): Promise<Job[]> {
+export async function getServerRelatedJobs(id: number, cookie: string): Promise<JobSummary[]> {
   try {
-    const res = await fetch(`${SERVER_API_BASE}/jobs/${id}/related`, { cache: 'no-store' });
+    const res = await fetch(`${SERVER_API_BASE}/jobs/${id}/related`, { cache: 'no-store', headers: { cookie } });
     return res.ok ? await res.json() : [];
   } catch {
     return [];

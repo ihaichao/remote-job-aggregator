@@ -3,14 +3,12 @@ import type { ReactNode } from 'react';
 import type { Guide } from '@/lib/guides';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
-import { AdSense } from './AdSense';
 
-export function EditorialPage({ title, intro, beforeTitle, children, ads }: {
-  title: string; intro?: string; beforeTitle?: ReactNode; children: ReactNode; ads?: boolean;
+export function EditorialPage({ title, intro, beforeTitle, children }: {
+  title: string; intro?: string; beforeTitle?: ReactNode; children: ReactNode;
 }) {
   return <div className="min-h-screen text-ink">
     <SiteHeader />
-    {ads && <AdSense />}
     <header className="bg-gradient-to-b from-peach to-cream">
       <div className="mx-auto max-w-[1160px] space-y-4 px-5 py-10 sm:py-14">
         {beforeTitle}

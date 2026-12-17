@@ -16,7 +16,6 @@ interface SearchBarProps {
 // Radix Select reserves '' for "no value", so "不限" travels as this sentinel
 const ANY = '__any__';
 
-const KEYWORD_DEBOUNCE_MS = 500;
 
 const CATEGORY_OPTIONS = [
   { value: '', label: '全部方向' },
@@ -81,14 +80,6 @@ export function SearchBar({ query, onSearch }: SearchBarProps) {
     setDraft({ keyword: query.keyword, category: query.category, regionLimit: query.regionLimit, workType: query.workType });
   }, [query.keyword, query.category, query.regionLimit, query.workType]);
 
-  // Typing searches on its own once the user pauses; Enter skips the wait
-  useEffect(() => {
-    const keyword = draft.keyword.trim();
-    if (keyword === query.keyword) return;
-    const timer = setTimeout(() => onSearch({ keyword }), KEYWORD_DEBOUNCE_MS);
-    return () => clearTimeout(timer);
-  }, [draft.keyword, query.keyword]);
-
   const set = (patch: Partial<Fields>) => setDraft((d) => ({ ...d, ...patch }));
   // A dropdown choice applies at once, like the sidebar, along with any keyword already typed
   const apply = (patch: Partial<Fields>) => onSearch({ ...draft, ...patch, keyword: draft.keyword.trim() });
@@ -100,7 +91,7 @@ export function SearchBar({ query, onSearch }: SearchBarProps) {
         e.preventDefault();
         onSearch({ ...draft, keyword: draft.keyword.trim() });
       }}
-      className="pointer-events-auto mx-auto mt-[26px] grid max-w-[900px] items-center rounded-[20px] border-2 border-ink bg-white text-left min-[860px]:grid-cols-[1.5fr_1fr_1fr_1fr] min-[860px]:rounded-[22px]"
+      className="pointer-events-auto mx-auto mt-[26px] grid max-w-[900px] items-center rounded-[20px] border-2 border-ink bg-white text-left min-[860px]:grid-cols-[1.5fr_1fr_1fr_1fr_auto] min-[860px]:rounded-[22px]"
     >
       <label className={SEGMENT}>
         <Search className="h-5 w-5 flex-none text-ink" />
@@ -108,6 +99,7 @@ export function SearchBar({ query, onSearch }: SearchBarProps) {
           <div className="text-xs font-semibold leading-4 text-ink">关键词</div>
           <input
             type="search"
+            maxLength={255}
             value={draft.keyword}
             onChange={(e) => set({ keyword: e.target.value })}
             placeholder="React、Go、AI Agent…"
@@ -118,6 +110,7 @@ export function SearchBar({ query, onSearch }: SearchBarProps) {
       <SegmentSelect icon={Briefcase} label="职位方向" value={draft.category} options={CATEGORY_OPTIONS} onChange={(category) => apply({ category })} {...dropdown('category')} />
       <SegmentSelect icon={Globe} label="地域" value={draft.regionLimit} options={REGION_OPTIONS} onChange={(regionLimit) => apply({ regionLimit })} {...dropdown('regionLimit')} />
       <SegmentSelect icon={Clock} label="工作性质" value={draft.workType} options={WORK_TYPE_OPTIONS} onChange={(workType) => apply({ workType })} {...dropdown('workType')} />
+      <button type="submit" className="btn-primary m-2 px-5">搜索</button>
     </form>
   );
 }

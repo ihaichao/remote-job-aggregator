@@ -1,11 +1,13 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import Script from 'next/script';
 
 const GA_TRACKING_ID = process.env.NEXT_PUBLIC_GA_ID;
 
 export function GoogleAnalytics() {
-  if (!GA_TRACKING_ID) return null;
+  const path = usePathname();
+  if (!GA_TRACKING_ID || path === '/login') return null;
 
   return (
     <>

@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { loginPath } from '@/lib/member';
 import { useSearchParams } from 'next/navigation';
 import { Briefcase, Loader2 } from 'lucide-react';
-import { Job, JobStats, getJobStats, getJobs } from '@/lib/api';
+import { JobSummary, JobStats, getJobStats, getJobs } from '@/lib/api';
 import { EMPTY_QUERY, ListQuery, PAGE_SIZE, applyQueryPatch, mergeJobs, parseListQuery, serializeListQuery } from '@/lib/listQuery';
 import { ssrGaps } from '@/lib/ssrGaps';
 import { LIST_SNAPSHOT_KEY } from '@/lib/backNavigation';
@@ -14,8 +15,9 @@ import { Hero } from './Hero';
 import { LoadMore } from './LoadMore';
 
 interface JobBoardProps {
+  guest: boolean;
   initialQuery: ListQuery;
-  initialJobs: Job[];
+  initialJobs: JobSummary[];
   initialTotal: number;
   initialStats: JobStats;
 }
@@ -32,7 +34,7 @@ function writeUrl(search: string) {
 interface Snapshot {
   search: string;
   query: ListQuery;
-  jobs: Job[];
+  jobs: JobSummary[];
   total: number;
   scrollY: number;
 }
@@ -50,7 +52,7 @@ function takeSnapshot(): Snapshot | null {
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-export function JobBoard({ initialQuery, initialJobs, initialTotal, initialStats }: JobBoardProps) {
+export function JobBoard({ guest, initialQuery, initialJobs, initialTotal, initialStats }: JobBoardProps) {
   const [stats, setStats] = useState(initialStats);
   const [query, setQueryState] = useState(initialQuery);
   const [jobs, setJobs] = useState(initialJobs);
@@ -61,7 +63,7 @@ export function JobBoard({ initialQuery, initialJobs, initialTotal, initialStats
   // Only the latest request may write state; older responses are dropped
   const requestSeq = useRef(0);
   const pendingScroll = useRef<number | null>(null);
-  const restoredJobs = useRef<Job[] | null>(null);
+  const restoredJobs = useRef<JobSummary[] | null>(null);
   // The query string this list last wrote; anything else in the URL came from a link
   const ownSearch = useRef(serializeListQuery(initialQuery));
   const searchParams = useSearchParams();
@@ -70,7 +72,7 @@ export function JobBoard({ initialQuery, initialJobs, initialTotal, initialStats
 
   useIsomorphicLayoutEffect(() => {
     const snap = takeSnapshot();
-    if (!snap) return;
+    if (guest || !snap) return;
     fromSnapshot.current = true;
     pendingScroll.current = snap.scrollY;
     restoredJobs.current = snap.jobs;
@@ -100,6 +102,7 @@ export function JobBoard({ initialQuery, initialJobs, initialTotal, initialStats
   useEffect(() => {
     const parsed = parseListQuery(Object.fromEntries(searchParams.entries()));
     if (serializeListQuery(parsed) === ownSearch.current) return;
+    if (guest) return window.location.assign(loginPath('/?' + serializeListQuery(parsed)));
     const linked = { ...parsed, page: 1 };
     syncUrl(linked);
     setQueryState(linked);
@@ -161,6 +164,7 @@ export function JobBoard({ initialQuery, initialJobs, initialTotal, initialStats
   // Filter changes apply at once and reload page 1; Task 8's hero search calls this too
   function setQuery(patch: Partial<ListQuery>) {
     const next = applyQueryPatch(query, { ...patch, page: 1 });
+    if (guest) return window.location.assign(loginPath('/?' + serializeListQuery(next)));
     if (serializeListQuery(next) === serializeListQuery(query)) return;
     setQueryState(next);
     syncUrl(next);
@@ -169,6 +173,7 @@ export function JobBoard({ initialQuery, initialJobs, initialTotal, initialStats
 
   function loadMore() {
     if (loading) return;
+    if (guest) return window.location.assign(loginPath('/?page=2'));
     load({ ...query, page: query.page + 1 }, true);
   }
 
@@ -179,7 +184,7 @@ export function JobBoard({ initialQuery, initialJobs, initialTotal, initialStats
   // A chip in the hero wall filters the list and brings it into view
   function pickFromWall(patch: Partial<ListQuery>) {
     setQuery(patch);
-    listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!guest) listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   return (
@@ -221,11 +226,11 @@ export function JobBoard({ initialQuery, initialJobs, initialTotal, initialStats
           ) : (
             <>
               <div
-                onClickCapture={saveSnapshot}
+                onClickCapture={guest ? undefined : saveSnapshot}
                 className={`grid grid-cols-[minmax(0,1fr)] gap-3.5 transition-opacity duration-200 ${loading === 'replace' ? 'opacity-50' : ''}`}
               >
                 {jobs.map((job) => (
-                  <JobCard key={job.id} job={job} />
+                  <JobCard guest={guest} key={job.id} job={job} />
                 ))}
               </div>
               <LoadMore loaded={jobs.length} total={total} loading={Boolean(loading)} error={loadMoreError} onLoadMore={loadMore} />

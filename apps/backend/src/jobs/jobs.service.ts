@@ -1,9 +1,17 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { JobStats } from './job-stats';
 
-const LIST_DESCRIPTION_PREVIEW = 500;
+// Keep list, related and metadata queries on the same public field allowlist.
+const summary = {
+  id: true, title: true, company: true, category: true, tags: true, regionLimit: true,
+  workType: true, sourceSite: true, datePosted: true, isActive: true, createdAt: true, updatedAt: true,
+} satisfies Prisma.JobSelect;
+
+export const DAILY_LIMIT = 3;
+const dayFormatter = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' });
+export const quotaDay = (now = new Date()) => dayFormatter.format(now);
 const STATS_TTL_MS = 5 * 60 * 1000;
 const STATS_REGIONS = ['worldwide', 'CN'];
 const STATS_WORK_TYPES = ['fulltime', 'parttime'];
@@ -60,18 +68,13 @@ export class JobsService {
         orderBy: [{ datePosted: 'desc' }, { id: 'desc' }],
         skip,
         take: limit,
+        select: summary,
       }),
       this.prisma.job.count({ where }),
     ]);
 
-    // Full descriptions can be long; list views only need a preview
-    const previews = data.map((job) => ({
-      ...job,
-      description: job.description ? job.description.slice(0, LIST_DESCRIPTION_PREVIEW) : job.description,
-    }));
-
     return {
-      data: previews,
+      data,
       pagination: {
         page,
         limit,
@@ -82,18 +85,48 @@ export class JobsService {
   }
 
   async findOne(id: number) {
-    return this.prisma.job.findUnique({ where: { id } });
+    return this.prisma.job.findUnique({ where: { id, isActive: true }, select: summary });
+  }
+
+  async remaining(userId: string) {
+    const used = await this.prisma.jobView.count({ where: { userId, day: quotaDay() } });
+    return Math.max(0, DAILY_LIMIT - used);
+  }
+
+  async unlock(userId: string, jobId: number) {
+    return this.prisma.$transaction(async tx => {
+      // Serialize requests for one account across processes, including concurrent renewals.
+      const [user] = await tx.$queryRaw<{ proUntil: Date | null }[]>`
+        SELECT "proUntil" FROM users WHERE id = ${userId} FOR UPDATE
+      `;
+      if (!user) throw new UnauthorizedException();
+      const job = await tx.job.findUnique({
+        where: { id: jobId, isActive: true },
+        select: { ...summary, description: true, originalUrl: true, applyUrl: true, aiAnalysis: true, aiAnalyzedAt: true },
+      });
+      if (!job) throw new NotFoundException();
+      if (user.proUntil && user.proUntil > new Date()) return job;
+
+      const day = quotaDay();
+      const views = await tx.jobView.findMany({ where: { userId, day }, select: { jobId: true } });
+      if (views.some(view => view.jobId === jobId)) return job;
+      if (views.length >= DAILY_LIMIT) throw new HttpException('Daily limit reached', 402);
+      await tx.jobView.create({ data: { userId, day, jobId } });
+      // No persistent browsing history is required beyond the current day.
+      await tx.jobView.deleteMany({ where: { userId, day: { lt: day } } });
+      return job;
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
   }
 
   async findRelated(id: number) {
-    const job = await this.prisma.job.findUnique({ where: { id }, select: { category: true } });
+    const job = await this.prisma.job.findUnique({ where: { id, isActive: true }, select: { category: true } });
     if (!job) return null;
-    const related = await this.prisma.job.findMany({
+    return this.prisma.job.findMany({
       where: { isActive: true, id: { not: id }, category: { hasSome: job.category } },
       orderBy: [{ aiAnalyzedAt: { sort: 'desc', nulls: 'last' } }, { datePosted: { sort: 'desc', nulls: 'last' } }, { id: 'desc' }],
       take: 5,
+      select: summary,
     });
-    return related.map(job => ({ ...job, description: job.description?.slice(0, LIST_DESCRIPTION_PREVIEW) }));
   }
 
   async getInsights() {

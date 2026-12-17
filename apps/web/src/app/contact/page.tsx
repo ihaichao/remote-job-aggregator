@@ -18,6 +18,7 @@ export default function ContactPage() {
 
       <h2>常见的联系原因</h2>
       <ul>
+        <li><strong>账号或会员问题</strong>：请提供注册邮箱，付款问题请附订单号。请勿发送密码、验证码或重置链接。</li>
         <li><strong>职位信息有误或已失效</strong>：请附上职位页面链接，我们会更新或下架。</li>
         <li><strong>举报可疑职位</strong>：如果某个职位要求预先付费、索要敏感个人信息，请告诉我们。</li>
         <li><strong>招聘方申请下架</strong>：如果你是职位发布者，不希望职位出现在本站，我们会在核实后删除。</li>

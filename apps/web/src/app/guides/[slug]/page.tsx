@@ -1,3 +1,4 @@
+import { requestCookie, serverMember } from '@/lib/serverMember';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -5,13 +6,11 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { EditorialPage, GuideCards } from '@/components/EditorialPage';
 import { JobCard } from '@/components/JobCard';
-import { getServerJobs, type Job } from '@/lib/api';
+import { getServerJobs, type JobSummary } from '@/lib/api';
 import { getGuides, extractHeadings } from '@/lib/guides';
 import { JOB_CATEGORY_LABELS } from '@/lib/constants';
 
 type Props = { params: { slug: string } };
-export const revalidate = 300;
-export function generateStaticParams() { return getGuides().map(({ slug }) => ({ slug })); }
 
 export function generateMetadata({ params }: Props): Metadata {
   const guide = getGuides().find(g => g.slug === params.slug);
@@ -30,13 +29,14 @@ export default async function Article({ params }: Props) {
   const related = guides.filter(g => g.slug !== guide.slug).map(g => ({
     guide: g, score: Number(g.category === guide.category) + g.tags.filter(t => guide.tags.includes(t)).length,
   })).filter(g => g.score).sort((a,b) => b.score - a.score).slice(0,3).map(item => item.guide);
-  let jobs: Job[] = [];
+  let jobs: JobSummary[] = [];
   let category = '';
-  for (const cat of guide.relatedCategories.filter(c => JOB_CATEGORY_LABELS[c])) {
-    const result = await getServerJobs({ category: cat, limit: 4 }, revalidate);
+  const { user } = await serverMember();
+  if (user) for (const cat of guide.relatedCategories.filter(c => JOB_CATEGORY_LABELS[c])) {
+    const result = await getServerJobs({ category: cat, limit: 4 }, requestCookie());
     if (result.data.length) { category = cat; jobs = result.data; break; }
   }
-  return <EditorialPage ads title={guide.title} intro={guide.summary} beforeTitle={<nav className="text-sm">
+  return <EditorialPage title={guide.title} intro={guide.summary} beforeTitle={<nav className="text-sm">
     <Link href="/">首页</Link> / <Link href="/guides">远程指南</Link> / <Link href={`/guides?cat=${encodeURIComponent(guide.category)}`}>{guide.category}</Link></nav>}>
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_240px]">
       <article className="editorial-panel">
