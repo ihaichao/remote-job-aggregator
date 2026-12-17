@@ -156,6 +156,11 @@ test('membership through Next, Nest and PostgreSQL', async t => {
       assert.equal((await send('payment.succeeded')).status, 200);
       assert.equal((await status()).user.proUntil, granted.user.proUntil);
       await page.getByText(/Pro 有效期至/).waitFor();
+      await page.getByText(/Pro 已生效/).waitFor();
+      // The webhook can arrive before the browser returns from the checkout.
+      await page.reload();
+      await page.getByText(/Pro 已生效/).waitFor();
+      assert.equal(await page.getByText(/正在同步会员状态/).count(), 0);
       await page.goto(origin + '/jobs/4');
       await page.getByRole('heading', { name: 'Developer 3', exact: true }).waitFor();
       assert.equal((await send('refund.succeeded')).status, 200);

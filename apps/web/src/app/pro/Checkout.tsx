@@ -55,9 +55,11 @@ export function Checkout({ initial, returning }: { initial: Member; returning: b
   return <>
     {member.pro && until && <p className="text-sm font-medium text-green-800">Pro 有效期至 {expiry(until)}（北京时间）</p>}
     {returning ? <div role="status" className="space-y-4 text-sm">
-      <p>{waiting ? '正在同步会员状态，请勿重复付款。' : '如已付款但有效期未更新，请稍后刷新或联系客服，请勿重复付款。'}</p>
+      <p>{member.pro
+        ? 'Pro 已生效。如刚刚续费，请核对上方到期时间。'
+        : waiting ? '正在同步会员状态，请勿重复付款。' : '如已付款但有效期未更新，请稍后刷新或联系客服，请勿重复付款。'}</p>
       <a href={member.pro ? '/' : '/account'} className="btn-primary w-full py-3">{member.pro ? '浏览职位' : '查看账号状态'}</a>
-    </div> : !member.checkoutEnabled ? <p role="status" className="text-sm text-muted-foreground">微信支付暂未开放，仍可使用每日免费额度。</p> : <button disabled={busy} className="btn-primary w-full py-3 disabled:opacity-60" onClick={buy}>{busy ? '正在前往收银台…' : '微信支付 ¥9.90'}</button>}
+    </div> : !member.checkoutEnabled ? <p role="status" className="text-sm text-muted-foreground">{member.pro ? '续费暂未开放，现有会员权益不受影响。' : '微信支付暂未开放，仍可使用每日免费额度。'}</p> : <button disabled={busy} className="btn-primary w-full py-3 disabled:opacity-60" onClick={buy}>{busy ? '正在前往收银台…' : '微信支付 ¥9.90'}</button>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
   </>;
 }
