@@ -39,18 +39,23 @@ remote-job-aggregator/
 | `@remote/backend` | `apps/backend` | NestJS backend API |
 | `@remote/shared` | `packages/shared` | Shared type definitions and constants |
 
+## Accounts and Pro
+
+See [membership setup and tests](docs/membership.md) for the OAuth callbacks, verification mail, checkout, webhook configuration and release checks.
+
 ## Quick Start
 
 ### 1. Environment Setup
 
 ```bash
 # Install pnpm (if not installed)
-npm install -g pnpm
+npm install -g pnpm@9.2.0
 
 # Copy environment variables
 cp .env.example .env
-cp .env apps/backend/.env
-cp .env apps/web/.env.local
+# Fill in POSTGRES_PASSWORD and BETTER_AUTH_SECRET in .env.
+# Never copy backend credentials to the frontend.
+ln -s ../../.env apps/backend/.env
 
 # Install dependencies
 pnpm install
@@ -62,8 +67,8 @@ cd scraper && pip install -r requirements.txt
 ### 2. Local Development
 
 ```bash
-# Start database services
-docker compose up -d postgres redis meilisearch
+# Use local PostgreSQL with an empty remote_jobs database.
+# Set DATABASE_URL in .env before running Prisma commands.
 
 # Run database migrations
 pnpm prisma:migrate
