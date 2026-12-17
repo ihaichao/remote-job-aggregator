@@ -25,8 +25,20 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/remote_jobs?schema=public
+      NODE_ENV: production
+      BETTER_AUTH_URL: https://remotecn.com
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      DODO_PAYMENTS_MODE: ${DODO_PAYMENTS_MODE:-disabled}
+      DODO_PAYMENTS_LIVE_PRODUCT_ID: ${DODO_PAYMENTS_LIVE_PRODUCT_ID:-}
+      DODO_PAYMENTS_LIVE_API_KEY: ${DODO_PAYMENTS_LIVE_API_KEY:-}
+      DODO_PAYMENTS_LIVE_WEBHOOK_SECRET: ${DODO_PAYMENTS_LIVE_WEBHOOK_SECRET:-}
     ports:
-      - "4000:4000"
+      - "127.0.0.1:4000:4000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -43,7 +55,7 @@ services:
     container_name: remote-jobs-frontend
     restart: unless-stopped
     environment:
-      NEXT_PUBLIC_API_URL: /api
+      INTERNAL_API_URL: http://backend:4000/api
       NEXT_PUBLIC_GA_ID: G-KY60BL1119
     ports:
       - "3000:3000"

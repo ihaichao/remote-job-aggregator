@@ -19,6 +19,7 @@
     "@nestjs/platform-express": "^10.3.0",
     "@prisma/client": "^5.8.0",
     "@remote/shared": "workspace:*",
+    "better-auth": "1.7.30",
     "dotenv": "^17.2.3",
     "reflect-metadata": "^0.2.1",
     "rxjs": "^7.8.1"

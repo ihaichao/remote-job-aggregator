@@ -10,25 +10,25 @@ datasource db {
 }
 
 model Job {
-  id          Int       @id @default(autoincrement())
-  title       String    @db.VarChar(255)
-  company     String?   @db.VarChar(255)
-  category    String[]
-  tags        String[]
-  regionLimit String    @map("region_limit") @db.VarChar(50)
-  workType    String    @map("work_type") @db.VarChar(50)
-  sourceSite  String    @map("source_site") @db.VarChar(50)
-  originalUrl String    @unique @map("original_url") @db.Text
-  applyUrl    String?   @map("apply_url") @db.Text
-  contentHash String    @unique @map("content_hash") @db.VarChar(64)
-  description String?   @db.Text
+  id           Int       @id @default(autoincrement())
+  title        String    @db.VarChar(255)
+  company      String?   @db.VarChar(255)
+  category     String[]
+  tags         String[]
+  regionLimit  String    @map("region_limit") @db.VarChar(50)
+  workType     String    @map("work_type") @db.VarChar(50)
+  sourceSite   String    @map("source_site") @db.VarChar(50)
+  originalUrl  String    @unique @map("original_url") @db.Text
+  applyUrl     String?   @map("apply_url") @db.Text
+  contentHash  String    @unique @map("content_hash") @db.VarChar(64)
+  description  String?   @db.Text
   aiAnalysis   Json?     @map("ai_analysis")
   aiAnalyzedAt DateTime? @map("ai_analyzed_at")
-  datePosted  DateTime? @map("date_posted")
-  dateScraped DateTime  @default(now()) @map("date_scraped")
-  isActive    Boolean   @default(true) @map("is_active")
-  createdAt   DateTime  @default(now()) @map("created_at")
-  updatedAt   DateTime  @updatedAt @map("updated_at")
+  datePosted   DateTime? @map("date_posted")
+  dateScraped  DateTime  @default(now()) @map("date_scraped")
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
 
   @@index([category], type: Gin)
   @@index([regionLimit])
@@ -48,4 +48,95 @@ model ScraperLog {
   completedAt  DateTime? @map("completed_at")
 
   @@map("scraper_logs")
+}
+
+model User {
+  id            String     @id
+  email         String     @unique
+  name          String
+  emailVerified Boolean    @default(false)
+  image         String?
+  proUntil      DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  proOrders     ProOrder[]
+  views         JobView[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  password              String?
+  scope                 String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verifications")
+}
+
+model ProOrder {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id])
+  productId String
+  sessionId String?   @unique
+  paymentId String?   @unique
+  createdAt DateTime  @default(now())
+  paidAt    DateTime?
+  revokedAt DateTime?
+
+  @@index([userId, paidAt])
+  @@map("pro_orders")
+}
+
+// Job ids outlive deleted postings so cleanup never restores a used slot.
+model JobView {
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day    String @db.VarChar(10)
+  jobId  Int
+
+  @@id([userId, day, jobId])
+  @@map("job_views")
 }

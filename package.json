@@ -13,14 +13,16 @@
     "docker:build": "docker-compose build",
     "prisma:generate": "pnpm --filter @remote/backend prisma:generate",
     "prisma:migrate": "pnpm --filter @remote/backend prisma:migrate",
-    "prisma:studio": "pnpm --filter @remote/backend prisma:studio"
+    "prisma:studio": "pnpm --filter @remote/backend prisma:studio",
+    "test": "pnpm --filter @remote/backend --filter @remote/web test"
   },
   "devDependencies": {
+    "playwright": "1.56.1",
     "turbo": "^1.11.3"
   },
-  "packageManager": "pnpm@8.15.0",
+  "packageManager": "pnpm@9.2.0",
   "engines": {
-    "node": ">=20.0.0",
-    "pnpm": ">=8.0.0"
+    "node": ">=22.13.0",
+    "pnpm": ">=9.2.0"
   }
 }
