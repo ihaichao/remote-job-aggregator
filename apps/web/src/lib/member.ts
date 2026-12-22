@@ -1,10 +1,39 @@
 import type { Job } from './api';
 
 export interface Member {
-  user: { id: string; email: string; name: string; proUntil: string | null } | null;
+  user: {
+    id: string;
+    email: string;
+    name: string;
+    image?: string | null;
+    proUntil: string | null;
+    createdAt?: string | null;
+  } | null;
   remaining: number;
   checkoutEnabled?: boolean;
   pro: boolean;
+}
+
+export interface ProOrderRecord {
+  id: string;
+  paymentId: string | null;
+  paidAt: string | null;
+  revokedAt: string | null;
+  createdAt: string;
+}
+
+export interface TodayViewedJob {
+  id: number;
+  title: string;
+  company?: string | null;
+  regionLimit: string;
+  workType: string;
+}
+
+export interface AccountDetails extends Member {
+  providers: string[];
+  orders: ProOrderRecord[];
+  todayViewedJobs: TodayViewedJob[];
 }
 
 // Only allow known internal destinations. Never pass arbitrary redirects to OAuth.

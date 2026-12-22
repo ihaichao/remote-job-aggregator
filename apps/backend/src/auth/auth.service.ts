@@ -83,7 +83,7 @@ export class AuthService {
   constructor(private readonly prisma: PrismaService) {}
 
   async current(headers: IncomingHttpHeaders): Promise<{
-    id: string; email: string; name: string; proUntil: Date | null;
+    id: string; email: string; name: string; image: string | null; proUntil: Date | null; createdAt: Date | null;
   } | null> {
     if (!headers.cookie) return null;
     // Read the current database record on every request, including after refunds.
@@ -92,7 +92,7 @@ export class AuthService {
       query: { disableCookieCache: true, disableRefresh: true },
     });
     if (!session?.user.emailVerified) return null;
-    const { id, email, name, proUntil } = session.user;
-    return { id, email, name, proUntil: proUntil ?? null };
+    const { id, email, name, image, proUntil, createdAt } = session.user;
+    return { id, email, name, image: image ?? null, proUntil: proUntil ?? null, createdAt: createdAt ?? null };
   }
 }

@@ -118,6 +118,31 @@ export class JobsService {
     }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
   }
 
+  async accountDetails(userId: string) {
+    const [accounts, orders, views] = await Promise.all([
+      this.prisma.account.findMany({ where: { userId }, select: { providerId: true } }),
+      this.prisma.proOrder.findMany({
+        where: { userId, paidAt: { not: null } },
+        orderBy: { paidAt: 'desc' },
+        take: 10,
+        select: { id: true, paymentId: true, paidAt: true, revokedAt: true, createdAt: true },
+      }),
+      this.prisma.jobView.findMany({
+        where: { userId, day: quotaDay() },
+        select: { jobId: true },
+      }),
+    ]);
+    const jobIds = views.map((v) => v.jobId);
+    const todayViewedJobs = jobIds.length
+      ? await this.prisma.job.findMany({
+          where: { id: { in: jobIds }, isActive: true },
+          select: { id: true, title: true, company: true, regionLimit: true, workType: true },
+        })
+      : [];
+    const providers = Array.from(new Set(accounts.map((a) => a.providerId)));
+    return { providers, orders, todayViewedJobs };
+  }
+
   async findRelated(id: number) {
     const job = await this.prisma.job.findUnique({ where: { id, isActive: true }, select: { category: true } });
     if (!job) return null;

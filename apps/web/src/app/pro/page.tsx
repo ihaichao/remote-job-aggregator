@@ -6,7 +6,7 @@ import { serverMember } from '@/lib/serverMember';
 import { Checkout } from './Checkout';
 
 export const metadata = {
-  title: 'RemoteCN Pro 定价方案',
+  title: '定价方案',
   description: 'RemoteCN 免费版与 Pro 会员定价结构对比：¥9.90 / 30 天含税一次性购买，支持无限查看完整远程职位详情与 AI 中文解读。',
   alternates: { canonical: '/pro' },
 };
@@ -19,9 +19,9 @@ export default async function Pro({ searchParams }: { searchParams: { checkout?:
       <main className="flex-1 bg-gradient-to-b from-peach to-cream px-4 py-10 sm:py-14">
         <div className="mx-auto max-w-3xl space-y-6">
           <div className="space-y-2 text-center">
-            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">RemoteCN Pro 定价方案</h1>
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">RemoteCN 定价方案</h1>
             <p className="text-sm leading-6 text-ink/75 sm:text-base">
-              免费账号每日可用基础额度，按需购买 30 天 Pro 通行证，不设自动续费。
+              免费账号每日可用基础额度，按需购买 30 天 Pro 会员，不设自动续费。
             </p>
           </div>
 
@@ -62,51 +62,38 @@ export default async function Pro({ searchParams }: { searchParams: { checkout?:
                   <li>✓ 无限次数查看全部完整远程职位详情</li>
                   <li>✓ 无限次数查看中文 AI 岗位解读与适配度分析</li>
                   <li>✓ 解锁全部职位原帖与投递链接</li>
-                  <li>✓ 提前续费将在当前到期时间上顺延 30 天</li>
+                  <li>✓ 到期后可按需手动续费，无自动扣款</li>
                 </ul>
               </div>
 
               <div className="space-y-3">
                 <Checkout initial={member} returning={searchParams.checkout === 'return'} />
                 <p className="text-xs leading-5 text-muted-foreground">
-                  由 Dodo Payments 提供微信支付。付款即表示同意
-                  <Link className="mx-1 underline underline-offset-2" href="/terms">
-                    服务条款与退款政策
-                  </Link>
-                  及
-                  <Link className="ml-1 underline underline-offset-2" href="/privacy">
-                    隐私政策
-                  </Link>
-                  。
+                  {member.pro ? (
+                    <>
+                      订单或售后问题请联系{' '}
+                      <a className="underline underline-offset-2" href={`mailto:${CONTACT_EMAIL}`}>
+                        {CONTACT_EMAIL}
+                      </a>
+                      。
+                    </>
+                  ) : (
+                    <>
+                      由 Dodo Payments 提供微信支付。付款即表示同意
+                      <Link className="mx-1 underline underline-offset-2" href="/terms">
+                        服务条款与退款政策
+                      </Link>
+                      及
+                      <Link className="ml-1 underline underline-offset-2" href="/privacy">
+                        隐私政策
+                      </Link>
+                      。
+                    </>
+                  )}
                 </p>
               </div>
             </section>
           </div>
-
-          <section className="rounded-[18px] border border-line bg-white/90 p-5 text-xs leading-6 text-muted-foreground sm:p-6">
-            <h2 className="mb-2 text-sm font-semibold text-ink">Pricing &amp; Billing Summary (English)</h2>
-            <p>
-              <strong>Free Plan (CNY 0):</strong> Search and filter remote developer jobs, view up to 3 full job listings
-              per day (reset daily at 00:00 UTC+8), and read public remote career guides and market insights.
-            </p>
-            <p className="mt-1.5">
-              <strong>RemoteCN Pro (CNY 9.90 / 30 days, tax-inclusive):</strong> One-time payment (no recurring
-              auto-renewal) unlocking unlimited full job details, AI Chinese summaries, and direct application links for 30
-              days. Payments are processed by Dodo Payments via WeChat Pay. See our{' '}
-              <Link className="underline underline-offset-2" href="/terms">
-                Terms of Service &amp; Refund Policy
-              </Link>{' '}
-              and{' '}
-              <Link className="underline underline-offset-2" href="/privacy">
-                Privacy Policy
-              </Link>
-              . Support:{' '}
-              <a className="underline underline-offset-2" href={`mailto:${CONTACT_EMAIL}`}>
-                {CONTACT_EMAIL}
-              </a>
-              .
-            </p>
-          </section>
         </div>
       </main>
       <SiteFooter />

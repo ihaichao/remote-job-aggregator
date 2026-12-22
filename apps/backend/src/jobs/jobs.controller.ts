@@ -25,6 +25,19 @@ export class MemberController {
     const pro = !!user?.proUntil && user.proUntil > new Date();
     return { user, pro, checkoutEnabled: checkoutEnabled(), remaining: user ? await this.jobs.remaining(user.id) : 0 };
   }
+
+  @Get('details')
+  @Header('Cache-Control', 'private, no-store')
+  async details(@Headers() headers: IncomingHttpHeaders) {
+    const user = await this.auth.current(headers);
+    if (!user) throw new UnauthorizedException();
+    const pro = !!user.proUntil && user.proUntil > new Date();
+    const [remaining, extra] = await Promise.all([
+      this.jobs.remaining(user.id),
+      this.jobs.accountDetails(user.id),
+    ]);
+    return { user, pro, checkoutEnabled: checkoutEnabled(), remaining, ...extra };
+  }
 }
 
 @Controller('jobs')
