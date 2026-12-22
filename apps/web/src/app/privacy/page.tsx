@@ -51,6 +51,29 @@ export default function PrivacyPage() {
       <p>
         如果你对本政策有任何疑问，请发邮件到 <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>。
       </p>
+
+      <h2>English Summary (Privacy Policy)</h2>
+      <ul>
+        <li>
+          <strong>Information We Collect:</strong> When you create an account, we store your email address, display name,
+          hashed password (or OAuth provider identifiers for GitHub/Google), session cookies, daily job-view quota records,
+          and Pro order metadata (order ID, payment status, membership expiry). We do not store WeChat Pay credentials or
+          payment card details.
+        </li>
+        <li>
+          <strong>Third-Party Services:</strong> We use GitHub and Google for optional OAuth sign-in, Resend for
+          transactional verification and password-reset emails, Dodo Payments to process Pro checkouts and refunds, and
+          Google Analytics for aggregated traffic analytics.
+        </li>
+        <li>
+          <strong>Cookies &amp; Retention:</strong> Essential cookies maintain your authenticated session. Daily free-quota
+          records from previous days are automatically purged on subsequent quota usage.
+        </li>
+        <li>
+          <strong>Your Rights &amp; Contact:</strong> You may request access to or deletion of your account data at any
+          time by emailing <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+        </li>
+      </ul>
     </PageShell>
   )
 }

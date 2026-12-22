@@ -5,6 +5,7 @@ import { JOB_CATEGORY_LABELS } from '@/lib/constants';
 export function SiteFooter() {
   const links = [
     ...NAV_LINKS.slice(1),
+    { href: '/pro', label: 'Pro 定价' },
     { href: '/contact', label: '联系我们' },
     { href: '/privacy', label: '隐私政策' },
     { href: '/terms', label: '服务条款' },
