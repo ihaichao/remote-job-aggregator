@@ -83,7 +83,7 @@ export function Login({ next, reset, token, failed }: {
       </div>
       <div className="flex items-center gap-3 text-xs text-muted-foreground"><hr className="flex-1" />或使用邮箱<hr className="flex-1" /></div>
     </>}
-    {mode === 'verify' && <p className="break-words text-sm leading-6">请查看 {email} 的收件箱，点击验证链接完成登录。如果没收到邮件，请检查垃圾邮件或重新发送。</p>}
+    {mode === 'verify' && <p className="break-words text-sm leading-6">请查看 {email} 的收件箱，点击验证链接完成登录。如果没收到邮件，请检查垃圾邮件或重新发送；若该邮箱曾通过 GitHub / Google 登录过，请直接返回登录页使用对应方式登录。</p>}
     <form className="space-y-4 text-sm" onSubmit={e => { e.preventDefault(); submit(); }}>
       {mode !== 'verify' && mode !== 'reset' && <label className="block">邮箱
         <input className={field} type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} />

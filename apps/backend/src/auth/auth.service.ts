@@ -5,7 +5,7 @@ import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
 import type { IncomingHttpHeaders } from 'node:http';
 import { PrismaService } from '../prisma/prisma.service';
 
-export async function sendAuthEmail(to: string, url: string, subject: string) {
+export async function sendAuthEmail(to: string, url: string, subject: string, customText?: string) {
   if (!process.env.RESEND_API_KEY) throw new Error('Missing RESEND_API_KEY');
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -17,11 +17,15 @@ export async function sendAuthEmail(to: string, url: string, subject: string) {
       from: 'RemoteCN <support@remotecn.com>',
       to: [to],
       subject: 'RemoteCN · ' + subject,
-      text: '请打开以下链接' + subject + '：\n\n' + url + '\n\n如果你没有发起此操作，请忽略这封邮件。',
+      text: customText || ('请打开以下链接' + subject + '：\n\n' + url + '\n\n如果你没有发起此操作，请忽略这封邮件。'),
     }),
     signal: AbortSignal.timeout(10000),
   });
-  if (!response.ok) throw new Error('Resend email failed: ' + response.status);
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '');
+    console.error('Resend email failed:', response.status, detail.slice(0, 300));
+    throw new Error('Resend email failed: ' + response.status);
+  }
 }
 
 function createAuth(prisma: PrismaService) {
@@ -56,6 +60,12 @@ function createAuth(prisma: PrismaService) {
       requireEmailVerification: true,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: ({ user, url }) => sendAuthEmail(user.email, url, '重置密码'),
+      onExistingUserSignUp: ({ user }) => sendAuthEmail(
+        user.email,
+        origin + '/login',
+        '该邮箱已注册',
+        `你刚刚尝试使用此邮箱注册 RemoteCN 账号，但该邮箱已注册过（可能曾通过 GitHub、Google 或邮箱密码登录）。\n\n请直接前往以下页面登录：\n${origin}/login\n\n如忘记密码，可在登录页点击「忘记密码」重置。如果你没有发起此操作，请忽略这封邮件。`,
+      ),
     },
     emailVerification: {
       autoSignInAfterVerification: true,
