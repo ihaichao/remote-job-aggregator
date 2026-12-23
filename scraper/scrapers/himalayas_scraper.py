@@ -26,9 +26,9 @@ class HimalayasScraper:
     API_URL = "https://himalayas.app/jobs/api/search"
     # country=CN also returns worldwide jobs; sort=recent lets us stop at the cutoff
     QUERY_PARAMS = {"country": "CN", "sort": "recent"}
-    MAX_PAGES = 20  # 20 jobs per page
+    MAX_PAGES = 35  # 20 jobs per page; covers ~30 days of China/worldwide listings
     MAX_AGE_DAYS = 30
-    DEV_CATEGORIES = {'Developer', 'Data Science'}
+    DEV_CATEGORIES = {'Developer', 'Data Science', 'Hardware Engineer'}
 
     WORK_TYPES = {
         'Part Time': 'parttime',

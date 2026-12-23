@@ -17,8 +17,9 @@ from datetime import datetime
 from dotenv import load_dotenv
 
 from scrapers import (
-    V2EXScraper, RWFAScraper, RemoteComScraper, EleduckScraper,
+    V2EXScraper, RWFAScraper, EleduckScraper,
     HimalayasScraper, RuanyfScraper, RebaseScraper,
+    WeWorkRemotelyScraper, JobicyScraper, WorkingNomadsScraper, HNHiringScraper,
 )
 
 # Load .env from root directory
@@ -34,9 +35,12 @@ async def scrape_all(db=None):
     scrapers = [
         ('V2EX', V2EXScraper(db=db)),
         ('RWFA', RWFAScraper(db=db)),
-        ('Remote.com', RemoteComScraper(db=db)),
         ('Eleduck', EleduckScraper(db=db)),
         ('Himalayas', HimalayasScraper(db=db)),
+        ('WeWorkRemotely', WeWorkRemotelyScraper(db=db)),
+        ('Jobicy', JobicyScraper(db=db)),
+        ('Working Nomads', WorkingNomadsScraper(db=db)),
+        ('Hacker News', HNHiringScraper(db=db)),
         ('ruanyf/weekly', RuanyfScraper(db=db)),
         ('Rebase', RebaseScraper(db=db)),
     ]

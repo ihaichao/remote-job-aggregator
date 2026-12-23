@@ -35,10 +35,17 @@ export const WORK_TYPE_LABELS: Record<WorkType, string> = {
 // 数据源
 export const SOURCE_SITES = [
   'v2ex',
-  'remoteok',
+  'eleduck',
+  'rwfa',
+  'himalayas',
   'weworkremotely',
+  'jobicy',
+  'workingnomads',
+  'hn',
+  'ruanyf',
+  'rebase',
+  'remoteok',
   'linkedin',
-  'remote.com',
 ] as const;
 
 export type SourceSite = (typeof SOURCE_SITES)[number];

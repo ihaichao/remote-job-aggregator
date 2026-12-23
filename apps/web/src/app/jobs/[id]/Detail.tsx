@@ -42,7 +42,7 @@ export function Detail({ id, children }: { id: number; children: React.ReactNode
 
   if (!job) return <JobDetailSkeleton />;
   if (job === 'quota') return <MemberShell title="今日免费次数已用完">
-    <p className="text-sm leading-6">你今天已查看 3 个完整职位。已看过的职位仍可免费查看，北京时间零点恢复次数。</p>
+    <p className="text-sm leading-6">你今天已查看 1 个完整职位。已看过的职位仍可免费查看，北京时间零点恢复次数。</p>
     <a href="/pro" className="btn-primary w-full py-3">开通 Pro · ¥9.90 / 30 天</a>
     <BackToList />
   </MemberShell>;

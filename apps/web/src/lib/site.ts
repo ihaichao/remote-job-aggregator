@@ -9,5 +9,4 @@ export const NAV_LINKS = [
   { href: '/', label: '职位' },
   { href: '/guides', label: '远程指南' },
   { href: '/insights', label: '数据洞察' },
-  { href: '/about', label: '关于' },
 ]

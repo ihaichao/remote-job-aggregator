@@ -5,7 +5,6 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { serverAccountDetails } from '@/lib/serverMember';
 import { expiry, loginPath } from '@/lib/member';
-import { displayCompany } from '@/lib/api';
 import { WORK_TYPE_LABELS, getRegionLabel } from '@/lib/constants';
 import { CONTACT_EMAIL } from '@/lib/site';
 import { SignOut } from './SignOut';
@@ -44,7 +43,8 @@ export default async function Account() {
   if (!details?.user) redirect(loginPath('/account'));
 
   const { user, pro, remaining, providers, orders, todayViewedJobs } = details;
-  const usedToday = Math.max(0, 3 - remaining);
+  const dailyFreeLimit = 1;
+  const usedToday = Math.max(0, dailyFreeLimit - remaining);
   const leftDays = pro ? daysLeft(user.proUntil) : 0;
 
   return (
@@ -56,7 +56,7 @@ export default async function Account() {
           <section className="rounded-[22px] border border-line bg-white p-6 shadow-sm sm:p-8">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-4 min-w-0">
-                <div className="flex h-14 w-14 flex-none items-center justify-center overflow-hidden rounded-full border-2 border-ink bg-orange text-xl font-bold text-ink">
+                <div className="flex h-14 w-14 flex-none items-center justify-center overflow-hidden rounded-full bg-orange text-xl font-bold text-ink">
                   {user.image ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -80,7 +80,7 @@ export default async function Account() {
                       }`}
                     >
                       {pro && <Crown className="h-3 w-3" />}
-                      {pro ? 'RemoteCN Pro' : '免费账号'}
+                      {pro ? 'Pro' : '免费账号'}
                     </span>
                   </div>
                   <p className="mt-1 break-all text-sm text-muted-foreground">{user.email}</p>
@@ -128,7 +128,7 @@ export default async function Account() {
             {pro ? (
               <div className="mt-4 space-y-5">
                 <div className="rounded-2xl bg-cream p-5">
-                  <p className="text-base font-bold text-ink">RemoteCN Pro 生效中</p>
+                  <p className="text-base font-bold text-ink">Pro 生效中</p>
                   {user.proUntil && (
                     <p className="mt-1 text-sm text-muted-foreground">
                       有效期至 <strong className="font-medium text-ink">{expiry(user.proUntil)}</strong>（北京时间）· 到期不自动续费
@@ -161,7 +161,7 @@ export default async function Account() {
                     <div>
                       <p className="text-sm font-medium text-muted-foreground">今日免费完整职位额度</p>
                       <p className="mt-1 text-2xl font-bold tabular-nums text-ink">
-                        剩余 {remaining} <span className="text-sm font-normal text-muted-foreground">/ 3 次</span>
+                        剩余 {remaining} <span className="text-sm font-normal text-muted-foreground">/ {dailyFreeLimit} 次</span>
                       </p>
                     </div>
                     <Link href="/pro" className="btn-primary px-4 py-2 text-sm">
@@ -171,7 +171,7 @@ export default async function Account() {
                   <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-white">
                     <div
                       className="h-full rounded-full bg-orange transition-all"
-                      style={{ width: `${Math.min(100, (usedToday / 3) * 100)}%` }}
+                      style={{ width: `${Math.min(100, (usedToday / dailyFreeLimit) * 100)}%` }}
                     />
                   </div>
                   <p className="mt-2.5 text-xs text-muted-foreground">
@@ -183,26 +183,23 @@ export default async function Account() {
                   <div className="space-y-2.5">
                     <h3 className="text-sm font-semibold text-ink">今日已解锁职位（当天重看不扣次）</h3>
                     <div className="divide-y divide-line rounded-2xl border border-line">
-                      {todayViewedJobs.map((job) => {
-                        const company = displayCompany(job.company);
-                        return (
-                          <Link
-                            key={job.id}
-                            href={`/jobs/${job.id}`}
-                            className="flex items-center justify-between gap-3 px-4 py-3 text-sm transition hover:bg-cream/60"
-                          >
-                            <div className="min-w-0">
-                              <p className="truncate font-medium text-ink">{job.title}</p>
-                              <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                                {[company, getRegionLabel(job.regionLimit), WORK_TYPE_LABELS[job.workType] || job.workType]
-                                  .filter(Boolean)
-                                  .join(' · ')}
-                              </p>
-                            </div>
-                            <ArrowUpRight className="h-4 w-4 flex-none text-muted-foreground" />
-                          </Link>
-                        );
-                      })}
+                      {todayViewedJobs.map((job) => (
+                        <Link
+                          key={job.id}
+                          href={`/jobs/${job.id}`}
+                          className="flex items-center justify-between gap-3 px-4 py-3 text-sm transition hover:bg-cream/60"
+                        >
+                          <div className="min-w-0">
+                            <p className="truncate font-medium text-ink">{job.title}</p>
+                            <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                              {[getRegionLabel(job.regionLimit), WORK_TYPE_LABELS[job.workType] || job.workType]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </p>
+                          </div>
+                          <ArrowUpRight className="h-4 w-4 flex-none text-muted-foreground" />
+                        </Link>
+                      ))}
                     </div>
                   </div>
                 )}
@@ -244,7 +241,7 @@ export default async function Account() {
                   >
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium text-ink">RemoteCN Pro · 30 天</span>
+                        <span className="font-medium text-ink">Pro · 30 天</span>
                         <span
                           className={`rounded-full px-2 py-0.5 text-xs font-medium ${
                             order.revokedAt

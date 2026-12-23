@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     default: 'RemoteCN - 面向中国开发者的远程工作平台',
     template: '%s | RemoteCN',
   },
-  description: '实时聚合全网高质量远程开发岗位，让你轻松找到理想的远程工作机会。汇集 V2EX、Remote.com 等优质远程职位。',
+  description: '实时聚合全网高质量远程开发岗位，让你轻松找到理想的远程工作机会。汇集 V2EX、电鸭社区、WeWorkRemotely、Himalayas 等优质远程职位。',
   keywords: ['远程工作', '远程开发', 'remote jobs', '中国开发者', '程序员', '软件工程师', 'remote developer'],
   authors: [{ name: 'RemoteCN' }],
   metadataBase: new URL(BASE_URL),

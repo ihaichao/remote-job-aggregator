@@ -61,16 +61,8 @@ def is_job_expired(source_site: str, status_code: int, body: str) -> bool:
         if 'page not found' in body_lower:
             return True
 
-    elif source_site == 'remotecom':
-        if 'this position has been filled' in body_lower:
-            return True
-        if 'job not found' in body_lower or 'no longer available' in body_lower:
-            return True
-        if 'page not found' in body_lower:
-            return True
-
     # Common third-party job board patterns (Greenhouse, Lever, Ashby, etc.)
-    # These are apply_url targets from RWFA/Remote.com
+    # These are apply_url targets from external job boards
     if 'greenhouse.io' in body_lower:
         if '?error=true' in body_lower or 'the page you were looking for doesn' in body_lower:
             return True

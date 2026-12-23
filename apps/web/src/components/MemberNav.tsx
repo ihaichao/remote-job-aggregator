@@ -91,7 +91,7 @@ export function MemberNav() {
             aria-label="账号菜单"
             aria-expanded={open}
             aria-haspopup="menu"
-            className="relative flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink bg-orange text-sm font-bold text-ink transition hover:translate-y-[0.5px] focus:outline-none focus:ring-2 focus:ring-ink/30"
+            className="relative flex h-9 w-9 items-center justify-center rounded-full bg-orange text-sm font-bold text-ink transition hover:translate-y-[0.5px] focus:outline-none focus:ring-2 focus:ring-ink/30"
           >
             {showAvatarImg ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -107,8 +107,8 @@ export function MemberNav() {
             )}
             {member.pro && (
               <span
-                title="RemoteCN Pro"
-                className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full border border-ink bg-orange text-[9px] font-bold text-ink"
+                title="Pro"
+                className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full border border-white bg-orange text-[9px] font-bold text-ink"
               >
                 <Crown className="h-2.5 w-2.5" />
               </span>

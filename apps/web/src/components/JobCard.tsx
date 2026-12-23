@@ -1,7 +1,7 @@
 'use client';
 
 import { loginPath } from '@/lib/member';
-import { displayCompany, JobSummary } from '@/lib/api';
+import { JobSummary } from '@/lib/api';
 import { JOB_CATEGORY_LABELS, WORK_TYPE_LABELS, getRegionLabel } from '@/lib/constants';
 import { formatTimeAgo, isFresh } from '@/lib/time';
 import { JobTags } from './JobTags';
@@ -17,7 +17,7 @@ export function JobCard({ job, guest = false }: JobCardProps) {
   const posted = job.datePosted || job.createdAt;
   const fresh = isFresh(posted);
   const categories = job.category.filter((c) => JOB_CATEGORY_LABELS[c]);
-  const location = [displayCompany(job.company), getRegionLabel(job.regionLimit), WORK_TYPE_LABELS[job.workType] ?? job.workType]
+  const location = [getRegionLabel(job.regionLimit), WORK_TYPE_LABELS[job.workType] ?? job.workType]
     .filter(Boolean)
     .join(' · ');
 

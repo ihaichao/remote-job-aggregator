@@ -61,13 +61,14 @@ export const SOURCE_LABELS: Record<string, string> = {
   rwfa: 'Real Work From Anywhere',
   eleduck: '电鸭社区',
   himalayas: 'Himalayas',
+  weworkremotely: 'WeWorkRemotely',
+  jobicy: 'Jobicy',
+  workingnomads: 'Working Nomads',
+  hn: 'Hacker News',
   ruanyf: '阮一峰周刊·谁在招人',
   rebase: 'Rebase 社区',
-  remotecom: 'Remote.com',
   remoteok: 'RemoteOK',
-  weworkremotely: 'WeWorkRemotely',
   linkedin: 'LinkedIn',
-  'remote.com': 'Remote.com',
   boss: 'BOSS直聘',
 };
 

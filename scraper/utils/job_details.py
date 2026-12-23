@@ -17,10 +17,6 @@ MAX_DESCRIPTION_LEN = 20000
 
 ELEDUCK_POST_API = "https://svc.eleduck.com/api/v1/posts/{post_id}"
 
-# Next.js flight data chunks: self.__next_f.push([1,"..."])
-_FLIGHT_CHUNK_RE = re.compile(r'self\.__next_f\.push\(\[1,"((?:\\.|[^"\\])*)"\]\)', re.DOTALL)
-_JSON_DESCRIPTION_RE = re.compile(r'"description":"((?:\\.|[^"\\])*)"')
-
 
 def html_to_markdown(html: str) -> str:
     """Convert job description HTML to tidy Markdown."""
@@ -103,22 +99,3 @@ def extract_rwfa_company(html: str) -> Optional[str]:
     link = title.find_next('a', href=re.compile(r'^/companies/')) if title else None
     name = link.get_text(strip=True) if link else ''
     return name or None
-
-
-def extract_remotecom_description(html: str) -> Optional[str]:
-    """Read the HTML description embedded in a remote.com job page's flight data."""
-    best = ''
-    for chunk in _FLIGHT_CHUNK_RE.findall(html):
-        try:
-            decoded = json.loads(f'"{chunk}"')
-        except Exception:
-            continue
-        for match in _JSON_DESCRIPTION_RE.finditer(decoded):
-            try:
-                value = json.loads(f'"{match.group(1)}"')
-            except Exception:
-                continue
-            # Skip references like "$31" and plain meta descriptions
-            if '<' in value and len(value) > len(best):
-                best = value
-    return html_to_markdown(best) or None

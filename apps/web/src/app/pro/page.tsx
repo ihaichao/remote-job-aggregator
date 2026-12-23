@@ -37,7 +37,7 @@ export default async function Pro({ searchParams }: { searchParams: { checkout?:
                 </div>
                 <ul className="space-y-2.5 text-sm leading-6 text-ink/85">
                   <li>✓ 浏览全部远程开发职位列表、搜索与筛选</li>
-                  <li>✓ 每日免费查看 3 个不同完整职位详情</li>
+                  <li>✓ 每日免费查看 1 个完整职位详情</li>
                   <li>✓ 含中文 AI 岗位解读与原帖投递链接</li>
                   <li>✓ 同日重复查看同一职位不额外扣次</li>
                   <li>✓ 免费阅读远程求职指南与行业数据洞察</li>

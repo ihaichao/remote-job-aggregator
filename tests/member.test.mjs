@@ -70,33 +70,36 @@ test('membership through Next, Nest and PostgreSQL', async t => {
   const member = async () => (await request('member', cookie)).json();
 
   await t.test('verified session, quota-safe reads and origin check', async () => {
-    assert.equal((await member()).remaining, 3);
+    assert.equal((await member()).remaining, 1);
     assert.equal((await request('jobs?page=2&keyword=React', cookie)).status, 200);
     summary(await (await request('jobs/1', cookie)).json());
     (await (await request('jobs/1/related', cookie)).json()).forEach(summary);
     assert.equal((await unlock(1, cookie, 'https://untrusted.example')).status, 403);
     assert.equal((await unlock(26, cookie)).status, 404);
     assert.equal((await unlock(999, cookie)).status, 404);
-    assert.equal((await member()).remaining, 3);
+    assert.equal((await member()).remaining, 1);
     assert.equal((await request('billing/checkout', cookie, {}, 'https://untrusted.example')).status, 403);
   });
 
   await t.test('parallel repeats and distinct requests, midnight reset, Pro expiry', async () => {
     const first = await Promise.all(Array.from({ length: 5 }, () => unlock(ids[0], cookie)));
     assert.ok(first.every(r => r.status === 200));
-    assert.equal((await member()).remaining, 2);
-    const burst = await Promise.all(ids.slice(1, 10).map(id => unlock(id, cookie)));
-    assert.equal(burst.filter(r => r.status === 200).length, 2);
-    assert.equal(burst.filter(r => r.status === 402).length, 7);
     assert.equal((await member()).remaining, 0);
+    assert.equal((await unlock(ids[1], cookie)).status, 402);
     assert.match((await (await unlock(ids[0], cookie)).json()).description, /PRIVATE_DETAIL/);
+    await db.jobView.updateMany({ where: { userId: user.id }, data: { day: '2000-01-01' } });
+    assert.equal((await member()).remaining, 1);
+    const burst = await Promise.all(ids.slice(1, 10).map(id => unlock(id, cookie)));
+    assert.equal(burst.filter(r => r.status === 200).length, 1);
+    assert.equal(burst.filter(r => r.status === 402).length, 8);
+    assert.equal((await member()).remaining, 0);
     await db.user.update({ where, data: { proUntil: new Date(Date.now() + 60000) } });
     assert.equal((await member()).pro, true);
     assert.equal((await unlock(1, cookie)).status, 200);
     await db.user.update({ where, data: { proUntil: new Date(0) } });
     assert.equal((await unlock(1, cookie)).status, 402);
     await db.jobView.updateMany({ where: { userId: user.id }, data: { day: '2000-01-01' } });
-    assert.equal((await member()).remaining, 3);
+    assert.equal((await member()).remaining, 1);
     assert.equal((await request('auth/sign-out', cookie, {})).status, 200);
     assert.equal((await unlock(1, cookie)).status, 401);
   });
@@ -122,13 +125,13 @@ test('membership through Next, Nest and PostgreSQL', async t => {
       await button('登录').click();
       await page.waitForURL(origin + '/jobs/1');
       await page.getByText('Developer 0', { exact: true }).first().waitFor();
-      for (const id of [2, 3, 1, 4]) {
+      for (const id of [1, 2]) {
         const response = page.waitForResponse(r => r.url().endsWith('/jobs/' + id + '/unlock'));
         await page.goto(origin + '/jobs/' + id);
-        assert.equal((await response).status(), id === 4 ? 402 : 200);
+        assert.equal((await response).status(), id === 2 ? 402 : 200);
       }
       await page.locator('main a[href="/pro"]').last().waitFor();
-      assert.doesNotMatch(await page.content(), /PRIVATE_DETAIL_3/);
+      assert.doesNotMatch(await page.content(), /PRIVATE_DETAIL_1/);
       await page.goto(origin + '/pro');
       await button('微信支付 ¥9.90').waitFor();
       const order = await page.request.post(origin + '/api/billing/checkout', { headers: { origin }, data: {} });
@@ -161,8 +164,8 @@ test('membership through Next, Nest and PostgreSQL', async t => {
       await page.reload();
       await page.getByText(/Pro 已生效/).waitFor();
       assert.equal(await page.getByText(/正在同步会员状态/).count(), 0);
-      await page.goto(origin + '/jobs/4');
-      await page.getByRole('heading', { name: 'Developer 3', exact: true }).waitFor();
+      await page.goto(origin + '/jobs/2');
+      await page.getByRole('heading', { name: 'Developer 1', exact: true }).waitFor();
       assert.equal((await send('refund.succeeded')).status, 200);
       assert.equal((await status()).pro, false);
       await page.reload();

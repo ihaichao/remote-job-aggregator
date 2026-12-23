@@ -76,7 +76,7 @@ export function Login({ next, reset, token, failed }: {
 
   return <MemberShell title={titles[mode]}>
     {(login || signup) && <>
-      <p className="text-sm leading-6 text-muted-foreground">登录后可搜索、筛选和加载更多职位，每天免费查看 3 个完整职位。</p>
+      <p className="text-sm leading-6 text-muted-foreground">登录后可搜索、筛选和加载更多职位，每天免费查看 1 个完整职位。</p>
       <div className="grid grid-cols-2 gap-3 text-sm">
         <button className={outline} disabled={busy} onClick={() => submit('github')}><Github size={18} />GitHub</button>
         <button className={outline} disabled={busy} onClick={() => submit('google')}><b className="text-base text-blue-600" aria-hidden>G</b>Google</button>

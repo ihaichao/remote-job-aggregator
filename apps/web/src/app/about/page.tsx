@@ -28,8 +28,11 @@ export default function AboutPage() {
         <li><strong>V2EX</strong>：国内开发者社区的「酷工作」等招聘节点，以国内公司和出海团队为主。</li>
         <li><strong>电鸭社区（Eleduck）</strong>：国内知名的远程工作社区，有大量全职和兼职远程岗位。</li>
         <li><strong>Real Work From Anywhere</strong>：面向全球招聘、不限地区的远程职位。</li>
-        <li><strong>Remote.com</strong>：海外公司发布的远程工程师岗位。</li>
+        <li><strong>WeWorkRemotely</strong>：老牌海外远程招聘平台，精选全球不限地区及亚太可投递的研发岗位。</li>
         <li><strong>Himalayas</strong>：海外远程招聘平台，筛选支持中国区或全球远程的研发岗位。</li>
+        <li><strong>Jobicy</strong>：海外远程招聘平台，聚合全球与亚太区研发及数据方向远程职位。</li>
+        <li><strong>Working Nomads</strong>：海外数字游民与远程开发职位聚合平台，筛选面向全球及亚太的研发岗位。</li>
+        <li><strong>Hacker News</strong>：每月「Who is hiring?」招聘帖中支持全球或亚太远程的创业公司研发岗位。</li>
         <li><strong>阮一峰周刊「谁在招人」</strong>：GitHub 中文开发者社区的招聘议题，仅收录其中的远程岗位。</li>
         <li><strong>Rebase 社区</strong>：GitHub 开源招聘仓库，以 Web3、区块链与量化基础设施远程岗位为主。</li>
       </ul>
@@ -53,7 +56,7 @@ export default function AboutPage() {
 
       <h2>免费额度与 Pro</h2>
       <p>
-        游客可浏览首页首批职位。登录后可搜索、筛选，每天免费查看 3 个不同职位的详情。
+        游客可浏览首页首批职位。登录后可搜索、筛选，每天免费查看 1 个职位的详情。
         <Link href="/pro">Pro 会员</Link>在有效期内不限次数，费用用于支持服务器和职位解读等运营成本。
         具体可以查看我们的<Link href="/privacy">隐私政策</Link>。
       </p>

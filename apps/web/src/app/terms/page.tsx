@@ -23,7 +23,7 @@ export default function TermsPage() {
       </p>
       <h3>免费额度与 Pro 会员</h3>
       <p>
-        游客可浏览首页前 20 条职位摘要以及公开的远程求职指南和数据洞察。注册登录后，免费账号每天可免费查看 3 个不同职位的完整详情，同一天重复查看不扣次数，额度按北京时间零点重置。
+        游客可浏览首页前 20 条职位摘要以及公开的远程求职指南和数据洞察。注册登录后，免费账号每天可免费查看 1 个职位的完整详情，同一天重复查看不扣次数，额度按北京时间零点重置。
       </p>
       <p>
         Pro 会员首发含税价为人民币 9.90 元（CNY 9.90），支付确认后开通 30 天，有效期内可不限次数查看全部职位详情、AI 中文解读与原帖投递链接。提前续费从原到期时间顺延 30 天，不设自动扣款。完整方案见
@@ -87,8 +87,8 @@ export default function TermsPage() {
           We are not an employer or recruiting agency and do not guarantee hiring outcomes.
         </li>
         <li>
-          <strong>Pricing &amp; Billing:</strong> Registered free accounts can view up to 3 full job listings per day
-          (UTC+8). RemoteCN Pro costs CNY 9.90 (tax-inclusive) as a one-time payment for 30 days of unlimited access,
+          <strong>Pricing &amp; Billing:</strong> Registered free accounts can view up to 1 full job listing per day
+          (UTC+8). Pro costs CNY 9.90 (tax-inclusive) as a one-time payment for 30 days of unlimited access,
           with no automatic renewal. Payments are processed by Dodo Payments. See <Link href="/pro">/pro</Link> for full
           pricing details.
         </li>

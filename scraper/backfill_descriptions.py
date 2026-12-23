@@ -3,14 +3,14 @@
 Description Backfill
 
 Re-fetches full job descriptions for jobs scraped before the scrapers
-started reading detail pages (Eleduck summaries, RWFA card text and
-Remote.com title placeholders), and stores them as Markdown.
+started reading detail pages (Eleduck summaries and RWFA card text),
+and stores them as Markdown.
 
 Usage:
-  python backfill_descriptions.py                    # Backfill all active jobs
-  python backfill_descriptions.py --dry-run          # Preview without updating DB
-  python backfill_descriptions.py --source remotecom # Only one source
-  python backfill_descriptions.py --limit 20         # Only the 20 newest jobs
+  python backfill_descriptions.py               # Backfill all active jobs
+  python backfill_descriptions.py --dry-run     # Preview without updating DB
+  python backfill_descriptions.py --source rwfa # Only one source
+  python backfill_descriptions.py --limit 20    # Only the 20 newest jobs
 """
 
 import argparse
@@ -25,7 +25,6 @@ from dotenv import load_dotenv
 
 from utils.job_details import (
     ELEDUCK_POST_API,
-    extract_remotecom_description,
     extract_rwfa_description,
     parse_eleduck_post,
 )
@@ -36,7 +35,7 @@ if not os.getenv('DATABASE_URL') and os.getenv('POSTGRES_PASSWORD'):
     os.environ['DATABASE_URL'] = f"postgresql://postgres:{os.getenv('POSTGRES_PASSWORD')}@localhost:5432/remote_jobs"
 
 # V2EX already stores the full topic body, so it is not listed here
-SOURCES = ['eleduck', 'rwfa', 'remotecom']
+SOURCES = ['eleduck', 'rwfa']
 
 # Keep the load on source sites low
 MAX_CONCURRENT = 3
@@ -60,9 +59,7 @@ async def fetch_description(client: httpx.AsyncClient, source_site: str, url: st
 
     response = await client.get(url)
     response.raise_for_status()
-    if source_site == 'rwfa':
-        return extract_rwfa_description(response.text)
-    return extract_remotecom_description(response.text)
+    return extract_rwfa_description(response.text)
 
 
 async def fetch_with_retry(client: httpx.AsyncClient, source_site: str, url: str) -> Optional[str]:
@@ -113,10 +110,6 @@ async def main():
 
     async with httpx.AsyncClient(headers=HEADERS, timeout=30.0, follow_redirects=True) as client:
         async def process(job_id: int, source_site: str, url: str, old: str):
-            if source_site == 'remotecom' and '?jobId=' in url:
-                stats['skipped'] += 1  # No detail page for listing-only jobs
-                return
-
             async with semaphore:
                 try:
                     new = await fetch_with_retry(client, source_site, url)

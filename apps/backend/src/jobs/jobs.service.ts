@@ -9,7 +9,7 @@ const summary = {
   workType: true, sourceSite: true, datePosted: true, isActive: true, createdAt: true, updatedAt: true,
 } satisfies Prisma.JobSelect;
 
-export const DAILY_LIMIT = 3;
+export const DAILY_LIMIT = 1;
 const dayFormatter = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' });
 export const quotaDay = (now = new Date()) => dayFormatter.format(now);
 const STATS_TTL_MS = 5 * 60 * 1000;

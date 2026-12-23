@@ -85,7 +85,7 @@ export function Checkout({ initial, returning }: { initial: Member; returning: b
     return (
       <div className="space-y-3">
         <div className="rounded-xl border border-green-200 bg-green-50/70 px-4 py-3 text-sm text-green-900">
-          <p className="font-semibold">✓ 已开通 RemoteCN Pro</p>
+          <p className="font-semibold">✓ 已开通 Pro</p>
           {until && <p className="mt-1 text-xs text-green-800">有效期至 {expiry(until)}（北京时间）</p>}
         </div>
         <a href="/" className="btn-primary w-full py-3">
